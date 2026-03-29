@@ -57,23 +57,39 @@
       transform: scale(1.05);
     }
 
+    .action-btn.recording {
+      background: rgba(255, 50, 50, 0.5);
+      border-color: rgba(255, 50, 50, 0.8);
+      animation: pulse 1s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(255, 50, 50, 0.5);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
     /* 对话气泡 */
     .speech-bubble {
       position: absolute;
       top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.95);
       border-radius: 18px;
-      padding: 10px 16px;
-      max-width: 300px;
-      min-width: 100px;
-      font-size: 13px;
+      padding: 12px 18px;
+      max-width: 350px;
+      min-width: 120px;
+      font-size: 14px;
+      line-height: 1.6;
       color: #333;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
       opacity: 0;
       transition: opacity 0.3s ease;
       pointer-events: none;
+      z-index: 100;
+      word-wrap: break-word;
+      white-space: pre-wrap;
     }
 
     .speech-bubble.show {
@@ -110,6 +126,68 @@
       color: white;
       backdrop-filter: blur(5px);
     }
+
+    /* 调试面板 */
+    #debug-panel {
+      position: absolute;
+      top: 50px;
+      left: 10px;
+      width: 300px;
+      max-height: 350px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.75);
+      border-radius: 12px;
+      padding: 12px;
+      color: #0f0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 11px;
+      -webkit-app-region: no-drag;
+      backdrop-filter: blur(10px);
+    }
+
+    .debug-title {
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #0ff;
+      border-bottom: 1px solid rgba(0,255,255,0.3);
+      padding-bottom: 4px;
+    }
+
+    .debug-section {
+      margin-bottom: 8px;
+    }
+
+    .debug-label {
+      color: #888;
+      font-size: 10px;
+      margin-bottom: 2px;
+    }
+
+    .debug-text {
+      color: #0f0;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .debug-text.interim {
+      color: #ff0;
+    }
+
+    .debug-text.history {
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    #debug-history .history-item {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(0,255,0,0.1);
+    }
+
+    #debug-history .history-time {
+      color: #888;
+      font-size: 9px;
+    }
   </style>
 </head>
 <body>
@@ -133,6 +211,28 @@
     <button class="action-btn" onclick="doAction('play')">🎮 玩耍</button>
     <button class="action-btn" onclick="doAction('chat')">💬 聊天</button>
     <button class="action-btn" onclick="doAction('pet')">🤗 摸头</button>
+    <button class="action-btn" id="mic-btn" onclick="toggleMic()">🎙️ 语音</button>
+  </div>
+
+  <!-- 调试面板 -->
+  <div id="debug-panel">
+    <div class="debug-title">🎤 实时语音识别 + AI对话</div>
+    <div class="debug-section">
+      <div class="debug-label">实时状态：</div>
+      <div id="debug-interim" class="debug-text interim">...</div>
+    </div>
+    <div class="debug-section">
+      <div class="debug-label">最新识别：</div>
+      <div id="debug-final" class="debug-text">...</div>
+    </div>
+    <div class="debug-section">
+      <div class="debug-label">系统状态：</div>
+      <div id="debug-status" class="debug-text">未启动</div>
+    </div>
+    <div class="debug-section">
+      <div class="debug-label">历史记录：</div>
+      <div id="debug-history" class="debug-text history"></div>
+    </div>
   </div>
 
   <!-- Live2D Cubism 4 核心运行时 -->
